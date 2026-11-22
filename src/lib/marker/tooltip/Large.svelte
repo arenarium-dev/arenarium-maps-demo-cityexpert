@@ -3,10 +3,10 @@
 	import { fade } from 'svelte/transition';
 	import type { SvelteMap } from 'svelte/reactivity';
 
-	import Type from '$lib/components/Type.svelte';
+	import Type from '#lib/components/Type.svelte';
 
-	import type { SearchItemDetails } from '$lib/types';
-	import { getSearchFurnishedLabel } from '$lib/search';
+	import type { SearchItemDetails } from '#lib/types.js';
+	import { getSearchFurnishedLabel } from '#lib/search.js';
 
 	let props: {
 		id: string;

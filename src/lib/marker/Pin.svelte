@@ -1,5 +1,5 @@
 <script lang="ts">
-	import Type from '$lib/components/Type.svelte';
+	import Type from '#lib/components/Type.svelte';
 
 	let props: { width: number; height: number; type: number } = $props();
 </script>

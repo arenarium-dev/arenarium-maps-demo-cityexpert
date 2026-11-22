@@ -3,9 +3,9 @@
 	import { fade } from 'svelte/transition';
 	import type { SvelteMap } from 'svelte/reactivity';
 
-	import Type from '$lib/components/Type.svelte';
+	import Type from '#lib/components/Type.svelte';
 
-	import type { SearchItemDetails } from '$lib/types';
+	import type { SearchItemDetails } from '#lib/types.js';
 
 	let props: {
 		id: string;

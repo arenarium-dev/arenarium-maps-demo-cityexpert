@@ -6,21 +6,21 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 
-	import { POPUP_WIDTH } from '$lib/constants';
-	import { getDefaultSearch } from '$lib/search';
-	import type { SearchItem, SearchItemDetails, SearchRequest, SearchResult } from '$lib/types';
+	import { POPUP_WIDTH } from '#lib/constants.js';
+	import { getDefaultSearch } from '#lib/search.js';
+	import type { SearchItem, SearchItemDetails, SearchRequest, SearchResult } from '#lib/types.js';
 
-	import Details from '$lib/components/Details.svelte';
-	import Search from '$lib/components/Search.svelte';
-	import Map from '$lib/components/Map.svelte';
+	import Details from '#lib/components/Details.svelte';
+	import Search from '#lib/components/Search.svelte';
+	import Map from '#lib/components/Map.svelte';
 
-	import Skeleton from '$lib/components/ui/skeleton/skeleton.svelte';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { ScrollArea } from '$lib/components/ui/scroll-area/index.js';
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
+	import Skeleton from '#lib/components/ui/skeleton/skeleton.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 
-	import SvgLogo from '$lib/assets/logo.svg';
+	import SvgLogo from '#lib/assets/logo.svg';
 
 	import IconList from '@lucide/svelte/icons/rows-3';
 	import IconMap from '@lucide/svelte/icons/map';

@@ -1,4 +1,4 @@
-import type { SearchRequest } from '$lib/types';
+import type { SearchRequest } from '#lib/types.js';
 
 export function getDefaultSearch(): SearchRequest {
 	return {

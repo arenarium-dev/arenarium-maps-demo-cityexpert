@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 
-	import * as Dialog from '$lib/components/ui/dialog/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import { buttonVariants } from '$lib/components/ui/button/index.js';
-	import { Input } from '$lib/components/ui/input/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { buttonVariants } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 
 	import IconSearch from '@lucide/svelte/icons/search';
 	import IconEuro from '@lucide/svelte/icons/euro';
 
-	import { getDefaultSearch } from '$lib/search';
-	import type { SearchRequest } from '$lib/types';
+	import { getDefaultSearch } from '#lib/search.js';
+	import type { SearchRequest } from '#lib/types.js';
 
 	let {
 		searchPage,

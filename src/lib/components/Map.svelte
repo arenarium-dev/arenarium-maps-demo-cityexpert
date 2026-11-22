@@ -25,30 +25,30 @@
 		TOOLTIP_IMAGE_WIDTH,
 		TOOLTIP_IMAGE_HEIGHT,
 		TOOLTIP_IMAGE_PADDING
-	} from '$lib/constants';
-	import { getSearchLocation } from '$lib/search';
-	import type { SearchItem, SearchItemDetails, SearchRequest } from '$lib/types';
+	} from '#lib/constants.js';
+	import { getSearchLocation } from '#lib/search.js';
+	import type { SearchItem, SearchItemDetails, SearchRequest } from '#lib/types.js';
 
-	import Pin from '$lib/marker/Pin.svelte';
-	import Popup from '$lib/marker/Popup.svelte';
-	import TooltipSmall from '$lib/marker/tooltip/Small.svelte';
-	import TooltipMedium from '$lib/marker/tooltip/Medium.svelte';
-	import TooltipLarge from '$lib/marker/tooltip/Large.svelte';
-	import TooltipImage from '$lib/marker/tooltip/Image.svelte';
+	import Pin from '#lib/marker/Pin.svelte';
+	import Popup from '#lib/marker/Popup.svelte';
+	import TooltipSmall from '#lib/marker/tooltip/Small.svelte';
+	import TooltipMedium from '#lib/marker/tooltip/Medium.svelte';
+	import TooltipLarge from '#lib/marker/tooltip/Large.svelte';
+	import TooltipImage from '#lib/marker/tooltip/Image.svelte';
 
-	import { Button } from '$lib/components/ui/button/index.js';
-	import * as ButtonGroup from '$lib/components/ui/button-group/index.js';
-	import * as Select from '$lib/components/ui/select/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as ButtonGroup from '#lib/components/ui/button-group/index.js';
+	import * as Select from '#lib/components/ui/select/index.js';
 
 	import IconPlus from '@lucide/svelte/icons/plus';
 	import IconMinus from '@lucide/svelte/icons/minus';
 	import IconPin from '@lucide/svelte/icons/map-pin';
 
-	import { MapManager, type MapMarkerProperties } from '@arenarium/maps';
+	import { MapLibrary, type MapManager, type MapMarkerOptions } from '@arenarium/maps';
 	import { MaplibreProvider } from '@arenarium/maps-integration-maplibre';
 	import '@arenarium/maps-integration-maplibre/main.css';
 
-	import { PUBLIC_ARENARIUM_MAPS_TOKEN } from '$env/static/public';
+	import { PUBLIC_ARENARIUM_MAPS_TOKEN } from '$app/env/public';
 
 	interface Props {
 		compact: boolean;
@@ -126,7 +126,8 @@
 	let mapProvider: MaplibreProvider | undefined;
 	let mapLibre: ReturnType<MaplibreProvider['getMap']> | undefined;
 	let mapManager = $state<MapManager>();
-	let mapMarkers: Map<string, MapMarkerProperties> = new Map();
+	let mapMarkers: Map<string, MapMarkerOptions> = new Map();
+	let mapMarkersUpdate: Promise<void> = Promise.resolve();
 
 	onMount(async () => {
 		// Get the mode from localStorage
@@ -143,22 +144,30 @@
 		});
 		// Access the maplibre instance for direct map interactions
 		mapLibre = mapProvider.getMap();
-		// Initialize the map manager with the provider
-		mapManager = await MapManager.create(PUBLIC_ARENARIUM_MAPS_TOKEN, mapProvider, {
+		// Load the library with the key
+		const mapLibrary = await MapLibrary.load(PUBLIC_ARENARIUM_MAPS_TOKEN);
+		// Adapt the provider and create the map manager on it
+		mapManager = await mapLibrary.manager.create(await mapLibrary.provider.adapt(mapProvider), {
 			pin: {
 				fadeout: {
 					scale: 0.25,
 					color: 0
 				},
-				depth: 2
+				depth: {
+					container: 2,
+					content: 2
+				}
 			}
 		});
 	});
 
 	$effect(() => {
 		return () => {
-			// Clean up the map manager when the component is destroyed
-			mapManager?.clear();
+			// Clean up the map manager and the provider when the component is destroyed
+			if (mapManager) {
+				mapManager.dispose();
+				mapProvider?.dispose();
+			}
 		};
 	});
 
@@ -198,12 +207,11 @@
 	}
 
 	function updateMarkers(searchItems: SearchItem[]) {
-		if (!mapManager) return;
+		const manager = mapManager;
+		if (!manager) return;
 
 		// Clear existing markers
 		mapMarkers.clear();
-		// Clear map markers
-		mapManager.clear();
 
 		// Track added coordinates to avoid duplicates
 		let coordinateSet = new Set<string>();
@@ -217,7 +225,7 @@
 			if (coordinateSet.has(coordinateKey)) continue;
 			coordinateSet.add(coordinateKey);
 
-			const marker: MapMarkerProperties = {
+			const marker: MapMarkerOptions = {
 				id: item.propId.toString(),
 				rank: searchItems.length - i,
 				lat: item.mapLat,
@@ -235,9 +243,12 @@
 					initialize: onInitializeTooltip,
 					element: document.createElement('div'),
 					dimensions: {
-						width: tooltipDimensions.width,
-						height: tooltipDimensions.height,
-						padding: tooltipDimensions.padding
+						size: {
+							width: tooltipDimensions.width,
+							height: tooltipDimensions.height
+						},
+						padding: tooltipDimensions.padding,
+						margin: 1
 					},
 					style: {
 						background: '#ffffff',
@@ -252,8 +263,10 @@
 					initialize: onInitializePopup,
 					element: document.createElement('div'),
 					dimensions: {
-						width: popupDimensions.width,
-						height: popupDimensions.height,
+						size: {
+							width: popupDimensions.width,
+							height: popupDimensions.height
+						},
 						padding: popupDimensions.padding
 					},
 					style: {
@@ -269,8 +282,14 @@
 			mapMarkers.set(item.propId.toString(), marker);
 		}
 
-		// Update map markers
-		mapManager.updateMarkers(Array.from(mapMarkers.values()));
+		// Replace the map markers, after the previous update finishes
+		const markers = Array.from(mapMarkers.values());
+		mapMarkersUpdate = mapMarkersUpdate
+			.then(async () => {
+				await manager.clearMarkers();
+				await manager.insertMarkers(markers);
+			})
+			.catch((error) => console.error(error));
 	}
 
 	async function onInitializePin(id: string, element: HTMLElement): Promise<void> {
@@ -290,8 +309,8 @@
 		const marker = mapMarkers.get(id);
 		if (!marker) throw new Error('Marker not found');
 
-		const dimensions = marker.tooltip?.dimensions;
-		if (!dimensions) throw new Error('Tooltip style not found');
+		const dimensions = marker.tooltip.dimensions?.size;
+		if (!dimensions) throw new Error('Tooltip dimensions not found');
 
 		const width = dimensions.width;
 		const height = dimensions.height;
@@ -333,8 +352,8 @@
 		const marker = mapMarkers.get(id);
 		if (!marker) throw new Error('Marker not found');
 
-		const dimensions = marker.popup?.dimensions;
-		if (!dimensions) throw new Error('Popup style not found');
+		const dimensions = marker.popup?.dimensions?.size;
+		if (!dimensions) throw new Error('Popup dimensions not found');
 
 		const width = dimensions.width;
 		const height = dimensions.height;

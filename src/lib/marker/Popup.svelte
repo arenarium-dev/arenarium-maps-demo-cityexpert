@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { SvelteMap } from 'svelte/reactivity';
 
-	import Details from '$lib/components/Details.svelte';
+	import Details from '#lib/components/Details.svelte';
 
-	import type { SearchItemDetails } from '$lib/types';
+	import type { SearchItemDetails } from '#lib/types.js';
 
 	let props: {
 		id: string;

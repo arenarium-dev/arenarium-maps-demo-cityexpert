@@ -3,17 +3,17 @@
 	import { fade } from 'svelte/transition';
 	import type { SvelteMap } from 'svelte/reactivity';
 
-	import Type from '$lib/components/Type.svelte';
+	import Type from '#lib/components/Type.svelte';
 
-	import * as Carousel from '$lib/components/ui/carousel/index.js';
-	import type { CarouselAPI } from '$lib/components/ui/carousel/context.js';
+	import * as Carousel from '#lib/components/ui/carousel/index.js';
+	import type { CarouselAPI } from '#lib/components/ui/carousel/context.js';
 
 	import IconChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import IconChevronRight from '@lucide/svelte/icons/chevron-right';
 
-	import { latinise } from '$lib/latinise';
-	import { getSearchFurnishedLabel, getSearchPropertyLabel } from '$lib/search';
-	import type { SearchItemDetails } from '$lib/types';
+	import { latinise } from '#lib/latinise.js';
+	import { getSearchFurnishedLabel, getSearchPropertyLabel } from '#lib/search.js';
+	import type { SearchItemDetails } from '#lib/types.js';
 
 	let props: {
 		id: string;
