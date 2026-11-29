@@ -3,7 +3,4 @@ allowBuilds:
   sharp: false
   workerd: true
 minimumReleaseAgeExclude:
-  - '@arenarium/maps-integration-maplibre@2.0.0'
-  - '@arenarium/maps@2.0.0'
-  - '@arenarium/maps-integration-maplibre@2.0.1'
-  - '@arenarium/maps@2.0.1'
+  - '@arenarium/*'
